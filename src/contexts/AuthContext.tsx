@@ -9,7 +9,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (accessKey: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
-  updateProfile: (name: string) => Promise<{ success: boolean; error?: string }>;
+  updateProfile: (name: string, avatarUrl?: string) => Promise<{ success: boolean; error?: string }>;
+  uploadAvatar: (file: File) => Promise<{ success: boolean; url?: string; error?: string }>;
   refreshUser: () => Promise<void>;
 }
 
@@ -76,16 +77,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const updateProfile = async (name: string): Promise<{ success: boolean; error?: string }> => {
+  const uploadAvatar = async (file: File): Promise<{ success: boolean; url?: string; error?: string }> => {
     if (!user) return { success: false, error: 'Not authenticated' };
 
     try {
+      // Generate unique filename with user ID
+      const fileExt = file.name.split('.').pop() || 'jpg';
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+
+      // Upload to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: true
+        });
+
+      if (uploadError) throw uploadError;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(fileName);
+
+      return { success: true, url: publicUrl };
+    } catch (error) {
+      console.error('Avatar upload error:', error);
+      return { success: false, error: 'Failed to upload avatar' };
+    }
+  };
+
+  const updateProfile = async (name: string, avatarUrl?: string): Promise<{ success: boolean; error?: string }> => {
+    if (!user) return { success: false, error: 'Not authenticated' };
+
+    try {
+      const updateData: { name: string; avatar_url?: string; updated_at: string } = {
+        name,
+        updated_at: new Date().toISOString()
+      };
+
+      if (avatarUrl !== undefined) {
+        updateData.avatar_url = avatarUrl;
+      }
+
       const { data, error } = await supabase
         .from('users')
-        .update({
-          name,
-          updated_at: new Date().toISOString()
-        })
+        .update(updateData)
         .eq('id', user.id)
         .select()
         .single();
@@ -115,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         updateProfile,
+        uploadAvatar,
         refreshUser,
       }}
     >

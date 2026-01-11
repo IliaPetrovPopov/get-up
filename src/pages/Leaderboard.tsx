@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { cn, getPositionClass, getCurrentWeekRange } from '@/lib/utils';
+import Avatar from '@/components/Avatar';
 import { differenceInDays, differenceInHours } from 'date-fns';
 import { WEEKLY_BONUS_POINTS } from '@/types';
 
@@ -92,7 +93,7 @@ const PodiumPlace = memo(({ entry, position, t }: {
 
 // Memoized leaderboard row
 const LeaderboardRow = memo(({ entry, isCurrentUser, getPositionIcon }: {
-  entry: { user_id: string; name: string; hero_title?: string; is_king?: boolean; rank: number; total_points: number; achievements_count: number };
+  entry: { user_id: string; name: string; avatar_url?: string | null; hero_title?: string; is_king?: boolean; rank: number; total_points: number; achievements_count: number };
   isCurrentUser: boolean;
   getPositionIcon: (rank: number) => React.ReactNode;
 }) => (
@@ -119,9 +120,12 @@ const LeaderboardRow = memo(({ entry, isCurrentUser, getPositionIcon }: {
     {/* Hero */}
     <div className="col-span-6 md:col-span-5">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-hero-purple/30 flex items-center justify-center text-lg font-bold text-hero-purple-light">
-          {entry.name?.charAt(0).toUpperCase()}
-        </div>
+        <Avatar
+          name={entry.name}
+          avatarUrl={entry.avatar_url}
+          size="md"
+          isKing={entry.is_king}
+        />
         <div>
           <div className="flex items-center gap-2">
             <span className="font-bold text-white">{entry.name}</span>

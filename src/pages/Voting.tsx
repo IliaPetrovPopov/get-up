@@ -18,10 +18,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { isVotingPeriod, getCurrentMonthRange } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import Avatar from '@/components/Avatar';
 
 // Epic King Showcase Component
 const KingShowcase = memo(({ king, t }: {
-  king: { name: string; total_points: number; achievements_count: number; is_king?: boolean } | null;
+  king: { name: string; avatar_url?: string | null; total_points: number; achievements_count: number; is_king?: boolean } | null;
   t: (key: string) => string;
 }) => {
   if (!king) {
@@ -96,15 +97,13 @@ const KingShowcase = memo(({ king, t }: {
               <div className="absolute w-[calc(100%-12px)] h-[calc(100%-12px)] md:w-[calc(100%-16px)] md:h-[calc(100%-16px)] rounded-full border border-hero-gold/50 animate-pulse" />
             </div>
             {/* Avatar */}
-            <div className="relative w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-hero-gold via-yellow-500 to-hero-gold flex items-center justify-center shadow-2xl shadow-hero-gold/40">
-              <span className="text-3xl md:text-4xl font-black text-hero-cosmic-dark">
-                {king.name?.charAt(0).toUpperCase()}
-              </span>
-              {/* Crown on avatar */}
-              <div className="absolute -top-2 md:-top-3 left-1/2 -translate-x-1/2">
-                <Crown className="w-6 h-6 md:w-8 md:h-8 text-hero-gold drop-shadow-lg crown-float" />
-              </div>
-            </div>
+            <Avatar
+              name={king.name}
+              avatarUrl={king.avatar_url}
+              size="lg"
+              isKing={true}
+              className="shadow-2xl shadow-hero-gold/40"
+            />
           </div>
 
           {/* King Name with glow */}

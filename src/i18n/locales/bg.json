@@ -41,7 +41,14 @@
     "achievementsCompleted": "Постижения",
     "currentRank": "Текущ Ранг",
     "heroTitle": "Героична Титла",
-    "kingTitle": "Крал на Месеца"
+    "kingTitle": "Крал на Месеца",
+    "edit": "Редактирай профил",
+    "editAvatar": "Смени снимка",
+    "save": "Запази промените",
+    "cancel": "Отказ",
+    "uploadError": "Неуспешно качване на снимка",
+    "updateError": "Неуспешна актуализация на профила",
+    "updateSuccess": "Профилът е актуализиран!"
   },
   "dashboard": {
     "welcome": "Добре дошъл обратно",

@@ -41,7 +41,14 @@
     "achievementsCompleted": "Achievements",
     "currentRank": "Current Rank",
     "heroTitle": "Hero Title",
-    "kingTitle": "King of the Month"
+    "kingTitle": "King of the Month",
+    "edit": "Edit Profile",
+    "editAvatar": "Change Photo",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "uploadError": "Failed to upload image",
+    "updateError": "Failed to update profile",
+    "updateSuccess": "Profile updated!"
   },
   "dashboard": {
     "welcome": "Welcome back",

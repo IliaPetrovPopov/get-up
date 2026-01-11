@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Crown,
@@ -8,10 +8,16 @@ import {
   Calendar,
   TrendingUp,
   Award,
+  Pencil,
+  Camera,
+  X,
+  Check,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
-import { cn, getPositionClass } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { processImage, validateImageFile } from '@/lib/imageUtils';
+import Avatar from '@/components/Avatar';
 
 // Memoized stat card
 const StatCard = memo(({ stat }: {
@@ -28,8 +34,17 @@ const StatCard = memo(({ stat }: {
 
 function Profile() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, updateProfile, uploadAvatar } = useAuth();
   const { weeklyLeaderboard, monthlyLeaderboard, dailyStats, isLoading } = useData();
+
+  // Edit state
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(user?.name || '');
+  const [isUploading, setIsUploading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [pendingAvatarUrl, setPendingAvatarUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const weeklyEntry = useMemo(() =>
     weeklyLeaderboard.find((e) => e.user_id === user?.id),
@@ -86,6 +101,87 @@ function Profile() {
     };
   }, [weeklyEntry, weeklyLeaderboard]);
 
+  const handleStartEdit = useCallback(() => {
+    setEditName(user?.name || '');
+    setPreviewUrl(null);
+    setPendingAvatarUrl(null);
+    setIsEditing(true);
+  }, [user?.name]);
+
+  const handleCancelEdit = useCallback(() => {
+    setIsEditing(false);
+    setEditName(user?.name || '');
+    setPreviewUrl(null);
+    setPendingAvatarUrl(null);
+  }, [user?.name]);
+
+  const handleAvatarClick = useCallback(() => {
+    if (isEditing) {
+      fileInputRef.current?.click();
+    }
+  }, [isEditing]);
+
+  const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      alert(validation.error);
+      return;
+    }
+
+    // Show preview immediately
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+
+    setIsUploading(true);
+    try {
+      const processedFile = await processImage(file);
+      const result = await uploadAvatar(processedFile);
+
+      if (result.success && result.url) {
+        setPendingAvatarUrl(result.url);
+      } else {
+        alert(t('profile.uploadError'));
+        setPreviewUrl(null);
+      }
+    } catch {
+      alert(t('profile.uploadError'));
+      setPreviewUrl(null);
+    } finally {
+      setIsUploading(false);
+    }
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [uploadAvatar, t]);
+
+  const handleSave = useCallback(async () => {
+    if (!editName.trim()) return;
+
+    setIsSaving(true);
+    try {
+      const result = await updateProfile(editName.trim(), pendingAvatarUrl || undefined);
+      if (result.success) {
+        setIsEditing(false);
+        setPreviewUrl(null);
+        setPendingAvatarUrl(null);
+      } else {
+        alert(t('profile.updateError'));
+      }
+    } catch {
+      alert(t('profile.updateError'));
+    } finally {
+      setIsSaving(false);
+    }
+  }, [editName, pendingAvatarUrl, updateProfile, t]);
+
+  // Current avatar URL to display
+  const displayAvatarUrl = previewUrl || user?.avatar_url;
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -104,44 +200,112 @@ function Profile() {
           <div className="absolute bottom-0 right-1/4 w-24 md:w-32 h-24 md:h-32 bg-hero-purple rounded-full blur-3xl" />
         </div>
 
+        {/* Edit button */}
+        {!isEditing && (
+          <button
+            onClick={handleStartEdit}
+            className="absolute top-4 right-4 p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+            title={t('profile.edit')}
+          >
+            <Pencil className="w-4 h-4 md:w-5 md:h-5 text-gray-300" />
+          </button>
+        )}
+
         <div className="relative">
           {/* Avatar */}
           <div className="relative inline-block">
-            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-hero-gold to-hero-purple flex items-center justify-center text-4xl md:text-5xl font-bold text-white shadow-hero-lg">
-              {user?.name?.charAt(0).toUpperCase()}
+            <div
+              className={cn(
+                'relative cursor-pointer transition-all',
+                isEditing && 'ring-4 ring-hero-gold/50 rounded-full'
+              )}
+              onClick={handleAvatarClick}
+            >
+              <Avatar
+                name={user?.name || ''}
+                avatarUrl={displayAvatarUrl}
+                size="xl"
+                isKing={user?.is_king}
+                rank={weeklyEntry?.rank}
+                showRankBadge={!isEditing && !!weeklyEntry?.rank && weeklyEntry.rank <= 3}
+              />
+
+              {/* Edit overlay */}
+              {isEditing && !isUploading && (
+                <div className="avatar-edit-overlay">
+                  <Camera className="w-8 h-8 text-white" />
+                </div>
+              )}
+
+              {/* Uploading spinner */}
+              {isUploading && (
+                <div className="avatar-uploading">
+                  <div className="spinner w-8 h-8" />
+                </div>
+              )}
             </div>
 
-            {user?.is_king && (
-              <div className="absolute -top-3 md:-top-4 left-1/2 -translate-x-1/2">
-                <Crown className="w-8 h-8 md:w-10 md:h-10 text-hero-gold drop-shadow-lg crown-float" />
-              </div>
-            )}
-
-            {weeklyEntry?.rank && weeklyEntry.rank <= 3 && (
-              <div
-                className={cn(
-                  'absolute -bottom-2 -right-2 w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-sm md:text-base',
-                  getPositionClass(weeklyEntry.rank)
-                )}
-              >
-                #{weeklyEntry.rank}
-              </div>
-            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
           </div>
 
           {/* Name and Title */}
           <div className="mt-4 md:mt-6">
-            <h1 className="text-2xl md:text-4xl font-bold text-white mb-2">{user?.name}</h1>
+            {isEditing ? (
+              <input
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="hero-input text-center text-xl md:text-2xl font-bold max-w-xs mx-auto"
+                placeholder={t('profile.setup.namePlaceholder')}
+                autoFocus
+              />
+            ) : (
+              <h1 className="text-2xl md:text-4xl font-bold text-white mb-2">{user?.name}</h1>
+            )}
 
-            <div className="flex items-center justify-center gap-2 text-gray-400">
-              <Award className="w-4 h-4 md:w-5 md:h-5" />
-              <span className="text-base md:text-lg">{user?.hero_title || 'Rising Hero'}</span>
-            </div>
+            {!isEditing && (
+              <div className="flex items-center justify-center gap-2 text-gray-400">
+                <Award className="w-4 h-4 md:w-5 md:h-5" />
+                <span className="text-base md:text-lg">{user?.hero_title || 'Rising Hero'}</span>
+              </div>
+            )}
 
-            {user?.is_king && (
+            {user?.is_king && !isEditing && (
               <div className="mt-3 md:mt-4 inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-hero-gold/20 border border-hero-gold/50">
                 <Crown className="w-4 h-4 md:w-5 md:h-5 text-hero-gold" />
                 <span className="font-bold text-hero-gold text-sm md:text-base">{t('profile.kingTitle')}</span>
+              </div>
+            )}
+
+            {/* Save/Cancel buttons */}
+            {isEditing && (
+              <div className="mt-4 flex items-center justify-center gap-3">
+                <button
+                  onClick={handleCancelEdit}
+                  disabled={isSaving}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <X className="w-4 h-4" />
+                  <span>{t('profile.cancel')}</span>
+                </button>
+                <button
+                  onClick={handleSave}
+                  disabled={isSaving || !editName.trim()}
+                  className="hero-button flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isSaving ? (
+                    <div className="spinner w-4 h-4" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                  <span>{t('profile.save')}</span>
+                </button>
               </div>
             )}
           </div>
