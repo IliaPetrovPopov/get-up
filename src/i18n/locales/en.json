@@ -1,0 +1,164 @@
+{
+  "app": {
+    "title": "GET UP",
+    "subtitle": "Rise to Greatness",
+    "tagline": "Track your heroic achievements"
+  },
+  "features": {
+    "weeklyBattles": "Weekly Battles",
+    "monthlyKing": "Monthly King",
+    "dailyQuests": "Daily Quests"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "achievements": "Achievements",
+    "leaderboard": "Leaderboard",
+    "profile": "Profile",
+    "voting": "Voting"
+  },
+  "auth": {
+    "title": "Enter the Arena",
+    "subtitle": "Use your hero key to unlock your potential",
+    "placeholder": "Enter your Hero Key",
+    "placeholderShort": "Enter Key",
+    "submit": "Activate",
+    "error": "Invalid hero key. Please try again.",
+    "logout": "Logout"
+  },
+  "profile": {
+    "setup": {
+      "title": "Create Your Hero Identity",
+      "subtitle": "Choose your name and begin your legendary journey",
+      "namePlaceholder": "Enter your hero name",
+      "submit": "Begin Journey",
+      "nameRequired": "Hero name is required"
+    },
+    "title": "Hero Profile",
+    "stats": "Statistics",
+    "totalPoints": "Total Points",
+    "weeklyPoints": "This Week",
+    "monthlyPoints": "This Month",
+    "achievementsCompleted": "Achievements",
+    "currentRank": "Current Rank",
+    "heroTitle": "Hero Title",
+    "kingTitle": "King of the Month"
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "todayProgress": "Today's Progress",
+    "achievementsToday": "achievements today",
+    "pointsToday": "points earned",
+    "remaining": "remaining",
+    "weeklyOverview": "Weekly Overview",
+    "quickAdd": "Quick Add Achievement",
+    "recentActivity": "Recent Activity",
+    "noAchievements": "No achievements completed today",
+    "startJourney": "Start your journey",
+    "noHeroes": "No heroes on the leaderboard yet"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "search": "Search achievements...",
+    "filter": {
+      "all": "All",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "categories": {
+      "all": "All Categories",
+      "health": "Health & Body",
+      "mental": "Mind & Mental",
+      "productivity": "Productivity",
+      "learning": "Learning & Growth",
+      "social": "Social & Personal",
+      "digital": "Digital & Lifestyle",
+      "fitness": "Fitness",
+      "financial": "Financial",
+      "challenge": "Challenge",
+      "creative": "Creative"
+    },
+    "complete": "Complete",
+    "completed": "Completed",
+    "points": "pts",
+    "custom": {
+      "title": "Suggest Custom Achievement",
+      "nameEn": "Achievement name (English)",
+      "nameBg": "Achievement name (Bulgarian)",
+      "category": "Category",
+      "difficulty": "Difficulty",
+      "submit": "Submit for Approval",
+      "pending": "Pending Approval",
+      "votes": "votes"
+    },
+    "maxReached": "Daily limit reached (20 achievements)",
+    "alreadyCompleted": "Already completed today"
+  },
+  "leaderboard": {
+    "title": "Weekly Leaderboard",
+    "weekly": "This Week",
+    "monthly": "This Month",
+    "allTime": "All Time",
+    "rank": "Rank",
+    "hero": "Hero",
+    "points": "Points",
+    "achievements": "Achievements",
+    "bonus": "Bonus",
+    "firstPlace": "1st Place Bonus: +15 pts",
+    "secondPlace": "2nd Place Bonus: +10 pts",
+    "thirdPlace": "3rd Place Bonus: +5 pts",
+    "weekEnds": "Week ends in",
+    "days": "days",
+    "hours": "hours",
+    "pointsToRank": "Points to rank",
+    "leadingPack": "Leading the pack!"
+  },
+  "voting": {
+    "title": "Monthly Prize Voting",
+    "subtitle": "Vote for what the King of the Month should receive",
+    "period": "Voting Period",
+    "periodDesc": "First 5 days of each month",
+    "suggest": {
+      "title": "Suggest a Prize",
+      "placeholder": "Enter your prize suggestion",
+      "submit": "Submit Suggestion"
+    },
+    "winners": {
+      "title": "Prize Suggestions",
+      "noSuggestions": "No suggestions yet. Be the first!",
+      "yourVote": "Your Vote",
+      "vote": "Vote",
+      "voted": "Voted"
+    },
+    "kingOnly": "Only the King can suggest prizes",
+    "notKing": "Suggest after becoming King",
+    "currentKing": "Current King of the Month",
+    "noKingYet": "No king crowned yet this month"
+  },
+  "time": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{{count}} days ago",
+    "hoursAgo": "{{count}} hours ago",
+    "minutesAgo": "{{count}} minutes ago",
+    "justNow": "Just now"
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "success": "Success!",
+    "points": "points"
+  }
+}

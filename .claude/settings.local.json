@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(dir:*)",
+      "Bash(xcopy \"C:\\\\Users\\\\qhuser\\\\Desktop\\\\get-up-temp\\\\*\" \"C:\\\\Users\\\\qhuser\\\\Desktop\\\\get-up\"\" /E /H /Y && rmdir /S /Q \"C:UsersqhuserDesktopget-up-temp \")",
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(npx vercel --yes)",
+      "Bash(npx vercel env add:*)",
+      "Bash(npx vercel --prod --yes)",
+      "Bash(npx vercel logs:*)",
+      "Bash(npx vercel:*)",
+      "Bash(printf:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
